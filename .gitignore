@@ -1,0 +1,13 @@
+dist/
+release/
+tools/
+*.zip
+*.log
+*.bak
+*.tmp
+.env
+.env.*
+Thumbs.db
+.DS_Store
+spec.md
+agents.md

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SCRAP DRIFT</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="is-hidden">
+    <div class="xp-wrap"><div id="xp-bar"></div></div>
+    <div class="top-row">
+      <div class="hud-group">
+        <div class="hud-plate">
+          <span id="icon-lvl" class="svg-slot"></span>
+          <span id="lvl-label">LVL</span>
+          <span id="lvl-txt">1</span>
+        </div>
+        <div class="hud-plate time-plate">
+          <span id="icon-time" class="svg-slot"></span>
+          <span id="time-txt">00:00</span>
+        </div>
+        <div class="hud-plate stage-plate">
+          <span id="stage-hud-txt">STAGE 1</span>
+        </div>
+      </div>
+      <div class="hud-group">
+        <div class="hud-plate scrap-plate">
+          <span id="icon-hud-scrap" class="svg-slot"></span>
+          <span id="hud-scrap-txt">0</span>
+        </div>
+        <div class="hud-plate">
+          <span id="icon-kills" class="svg-slot"></span>
+          <span id="kills-label">KILLS</span>
+          <span id="kills-txt">0</span>
+        </div>
+        <button id="pause-btn" class="icon-btn" type="button" aria-label="PAUSE">
+          <span id="icon-pause" class="svg-slot"></span>
+        </button>
+      </div>
+    </div>
+    <div id="boss-hp-wrap" class="boss-hp-wrap is-hidden">
+      <div class="boss-hp-head">
+        <span class="boss-hp-hazard"></span>
+        <span id="boss-hp-name">JUGGERNAUT</span>
+        <span class="boss-hp-hazard"></span>
+      </div>
+      <div class="boss-hp-track">
+        <div id="boss-hp-fill"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="drift-badge" class="is-hidden">DRIFT x1.5</div>
+  <div id="hint" class="is-hidden">DRAG / WASD • SHIFT DRIFT • SPACE NITRO</div>
+
+  <div id="action-controls" class="is-hidden">
+    <button id="drift-btn" class="action-btn" type="button">
+      <span id="icon-drift" class="svg-slot"></span>
+      <span id="drift-btn-txt">DRIFT</span>
+    </button>
+    <div id="nitro-wrap">
+      <div id="nitro-gauge" class="nitro-gauge" aria-label="NITRO">
+        <div class="nitro-seg"><div class="nitro-seg-fill"></div></div>
+        <div class="nitro-seg"><div class="nitro-seg-fill"></div></div>
+        <div class="nitro-seg"><div class="nitro-seg-fill"></div></div>
+        <div class="nitro-seg"><div class="nitro-seg-fill"></div></div>
+        <div class="nitro-seg"><div class="nitro-seg-fill"></div></div>
+      </div>
+      <button id="nitro-btn" class="action-btn" type="button">
+        <span id="icon-nitro" class="svg-slot"></span>
+        <span id="nitro-btn-txt">NITRO</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="menu-overlay" class="overlay">
+    <div class="modal-shell">
+      <div class="modal">
+        <div class="hazard-header"></div>
+        <div class="modal-body">
+          <h1 id="menu-title" class="menu-title">SCRAP DRIFT</h1>
+          <p class="sub" id="menu-subtitle">DRIFT • RAM • SURVIVE</p>
+          <div class="menu-meta-row">
+            <div class="scrap-badge" id="menu-scrap-badge">
+              <span id="icon-menu-scrap" class="svg-slot"></span>
+              <span id="menu-scrap-label">SCRAP</span>
+              <span id="menu-scrap-txt">0</span>
+            </div>
+            <div class="menu-best is-hidden" id="menu-best-txt"></div>
+          </div>
+          <div id="stage-selector" class="stage-selector">
+            <div id="stage-select-label" class="stage-select-label">ZONE</div>
+            <div class="stage-buttons">
+              <button class="stage-btn active" type="button" data-stage="1">
+                <span class="stage-btn-code" data-stage-code="1">STAGE 1</span>
+                <span class="stage-btn-name" data-stage-name="1">RUSTY WASTELAND</span>
+              </button>
+              <button class="stage-btn is-locked" type="button" data-stage="2">
+                <span class="stage-btn-code" data-stage-code="2">STAGE 2</span>
+                <span class="stage-btn-name" data-stage-name="2">LOCKED</span>
+              </button>
+            </div>
+          </div>
+          <button class="btn" id="play-btn" type="button">
+            <span id="icon-play" class="svg-slot"></span>
+            <span id="play-btn-txt">PLAY</span>
+          </button>
+          <button class="btn btn-secondary" id="garage-btn" type="button">
+            <span id="icon-garage" class="svg-slot"></span>
+            <span id="garage-btn-txt">GARAGE</span>
+          </button>
+          <div class="lang-row">
+            <span class="lang-label">
+              <span id="icon-menu-lang" class="svg-slot"></span>
+              <span id="menu-lang-label">LANG</span>
+            </span>
+            <div class="lang-switch">
+              <button class="lang-btn active" type="button" data-lang="en">EN</button>
+              <button class="lang-btn" type="button" data-lang="ru">RU</button>
+            </div>
+          </div>
+          <p class="menu-controls" id="menu-controls">DRAG / WASD • SHIFT DRIFT • SPACE NITRO</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="garage-modal" class="overlay">
+    <div class="modal-shell garage-shell">
+      <div class="modal garage-modal">
+        <div class="hazard-header"></div>
+        <div class="garage-header-bar">
+          <button class="btn btn-secondary garage-back-btn" id="garage-back-btn" type="button">
+            <span id="garage-back-txt">BACK</span>
+          </button>
+          <h2 id="garage-title" class="garage-title">GARAGE</h2>
+          <div class="scrap-badge garage-scrap-badge">
+            <span id="icon-garage-scrap" class="svg-slot"></span>
+            <span id="garage-scrap-txt">0</span>
+          </div>
+        </div>
+        <div class="garage-body">
+          <div class="garage-preview-wrap">
+            <canvas id="garage-preview-canvas"></canvas>
+          </div>
+          <div class="garage-list" id="garage-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="pause-modal" class="overlay">
+    <div class="modal-shell">
+      <div class="modal">
+        <div class="hazard-header"></div>
+        <div class="modal-body">
+          <h2 id="pause-title">PAUSED</h2>
+          <button class="btn btn-accent" id="resume-btn" type="button">
+            <span id="icon-resume" class="svg-slot"></span>
+            <span id="resume-btn-txt">RESUME</span>
+          </button>
+          <button class="btn btn-secondary" id="pause-restart-btn" type="button">
+            <span id="icon-pause-restart" class="svg-slot"></span>
+            <span id="pause-restart-txt">RESTART</span>
+          </button>
+          <button class="btn btn-secondary" id="pause-menu-btn" type="button">
+            <span id="pause-menu-txt">MENU</span>
+          </button>
+          <div class="pause-audio-row">
+            <button class="btn btn-secondary sfx-toggle-btn" id="pause-sfx-btn" type="button">
+              <span id="pause-sfx-txt">SFX ON</span>
+            </button>
+            <button class="btn btn-secondary sfx-toggle-btn" id="pause-music-btn" type="button">
+              <span id="pause-music-txt">MUSIC ON</span>
+            </button>
+          </div>
+          <div class="lang-row">
+            <span class="lang-label">
+              <span id="icon-pause-lang" class="svg-slot"></span>
+              <span id="pause-lang-label">LANG</span>
+            </span>
+            <div class="lang-switch">
+              <button class="lang-btn active" type="button" data-lang="en">EN</button>
+              <button class="lang-btn" type="button" data-lang="ru">RU</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="levelup-modal" class="overlay">
+    <div class="modal-shell">
+      <div class="modal">
+        <div class="hazard-header"></div>
+        <div class="modal-body">
+          <h2 id="levelup-title">TUNING BOX!</h2>
+          <p class="sub" id="levelup-sub">CHOOSE 1 OF 3 UPGRADES FOR YOUR RIDE</p>
+          <div class="cards" id="cards-container"></div>
+          <button class="btn btn-ad is-hidden" id="reroll-btn" type="button">
+            <span class="ad-pill" id="reroll-ad-tag">
+              <span id="icon-reroll-ad" class="svg-slot"></span>
+              <span class="ad-pill-txt">AD</span>
+            </span>
+            <span id="reroll-btn-txt">REROLL (2)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="end-modal" class="overlay">
+    <div class="modal-shell">
+      <div class="modal">
+        <div class="hazard-header"></div>
+        <div class="modal-body">
+          <h2 id="end-title">WRECKED TO SCRAP</h2>
+          <p class="sub" id="end-stats"></p>
+          <div class="end-scrap-row" id="end-scrap-row">
+            <span id="icon-end-scrap" class="svg-slot"></span>
+            <span id="end-scrap-txt">+0 SCRAP • TOTAL: 0</span>
+          </div>
+          <p class="end-unlock-note is-hidden" id="end-unlock-note">STAGE 2 UNLOCKED: FACTORY YARD</p>
+          <button class="btn btn-ad is-hidden" id="revive-btn" type="button">
+            <span class="ad-pill" id="revive-ad-tag">
+              <span id="icon-revive-ad" class="svg-slot"></span>
+              <span class="ad-pill-txt">AD</span>
+            </span>
+            <span id="revive-btn-txt">SECOND CHANCE</span>
+          </button>
+          <button class="btn btn-ad-alt is-hidden" id="double-scrap-btn" type="button">
+            <span class="ad-pill" id="double-ad-tag">
+              <span id="icon-double-ad" class="svg-slot"></span>
+              <span class="ad-pill-txt">AD</span>
+            </span>
+            <span id="double-scrap-txt">x2 SCRAP</span>
+          </button>
+          <button class="btn btn-accent is-hidden" id="next-stage-btn" type="button">
+            <span id="icon-next-stage" class="svg-slot"></span>
+            <span id="next-stage-txt">NEXT STAGE</span>
+          </button>
+          <button class="btn" id="restart-btn" type="button">
+            <span id="icon-restart" class="svg-slot"></span>
+            <span id="restart-btn-txt">NEW RUN</span>
+          </button>
+          <button class="btn btn-secondary" id="end-menu-btn" type="button">
+            <span id="end-menu-txt">MENU</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="ad-overlay" class="overlay ad-overlay">
+    <div class="modal-shell ad-shell">
+      <div class="modal">
+        <div class="hazard-header"></div>
+        <div class="modal-body ad-modal-body">
+          <div class="ad-sim-badge">
+            <span id="icon-ad-overlay" class="svg-slot"></span>
+            <span id="ad-title">AD SIMULATION</span>
+          </div>
+          <p class="ad-placement" id="ad-placement">SECOND CHANCE</p>
+          <div class="ad-progress-track">
+            <div id="ad-progress-fill"></div>
+          </div>
+          <p class="ad-status" id="ad-status">REWARD IN 1.2S</p>
+          <button class="btn btn-secondary ad-cancel-btn" id="ad-cancel-btn" type="button">
+            <span id="ad-cancel-txt">CANCEL</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/ads.js"></script>
+  <script src="js/platform.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/arena.js"></script>
+  <script src="js/weapons.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
